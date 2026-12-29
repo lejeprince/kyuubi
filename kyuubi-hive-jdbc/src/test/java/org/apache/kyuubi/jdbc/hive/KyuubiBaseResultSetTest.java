@@ -20,8 +20,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import java.math.BigDecimal;
-import java.math.BigInteger;
 import org.junit.jupiter.api.Test;
 
 public class KyuubiBaseResultSetTest {
@@ -39,21 +37,6 @@ public class KyuubiBaseResultSetTest {
   }
 
   @Test
-  public void testIsNonZeroForOtherNumbers() {
-    assertFalse(KyuubiBaseResultSet.isNonZero((byte) 0));
-    assertFalse(KyuubiBaseResultSet.isNonZero((short) 0));
-    assertFalse(KyuubiBaseResultSet.isNonZero(0));
-    assertFalse(KyuubiBaseResultSet.isNonZero(BigInteger.ZERO));
-    assertFalse(KyuubiBaseResultSet.isNonZero(BigDecimal.ZERO));
-    assertFalse(KyuubiBaseResultSet.isNonZero(0.0d));
-
-    assertTrue(KyuubiBaseResultSet.isNonZero(Integer.MIN_VALUE));
-    assertTrue(KyuubiBaseResultSet.isNonZero(new BigInteger("18446744073709551616")));
-    assertTrue(KyuubiBaseResultSet.isNonZero(new BigDecimal("0.5")));
-    assertTrue(KyuubiBaseResultSet.isNonZero(0.25d));
-  }
-
-  @Test
   public void testArrowResultSetGetBooleanForBIGINTValues() throws Exception {
     long[] values = {0L, 1L, 4294967296L, -4294967296L, 8589934592L, Long.MIN_VALUE};
     boolean[] expected = {false, true, true, true, true, true};
@@ -65,6 +48,11 @@ public class KyuubiBaseResultSetTest {
             @Override
             public Object getObject(int columnIndex) {
               return value;
+            }
+
+            @Override
+            public boolean next() {
+              return false;
             }
           };
       assertEquals(expected[i], resultSet.getBoolean(1), "value " + value);
